@@ -1,0 +1,23 @@
+[versions]
+agp = "9.5.3"
+android-sdk-compile = "37.2"
+autonomousapps-dependency-analysis = "3.21.0"
+compose-rules = "0.6.10"
+detekt = "2.0.0-alpha.8"
+jetbrains-kotlin = "2.5.0"
+ow2-asm = "9.11.1"
+yasan-detekt-rules = "0.0.1"
+
+[libraries]
+android-gradle-api = { module = "com.android.tools.build:gradle-api", version.ref = "agp" }
+android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+compose-rules-detekt = { module = "io.nlopez.compose.rules:detekt", version.ref = "compose-rules" }
+ow2-asm = { module = "org.ow2.asm:asm", version.ref = "ow2-asm" }
+ow2-asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "ow2-asm" }
+yasan-detekt-rules-compose = { module = "glass.yasan.detekt-rules:compose", version.ref = "yasan-detekt-rules" }
+yasan-detekt-rules-core = { module = "glass.yasan.detekt-rules:core", version.ref = "yasan-detekt-rules" }
+
+[plugins]
+autonomousapps-dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version.ref = "autonomousapps-dependency-analysis" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }
+jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "jetbrains-kotlin" }

@@ -1,0 +1,20 @@
+# Overrides on top of detekt's default config (buildUponDefaultConfig = true).
+
+complexity:
+  TooManyFunctions:
+    allowedFunctionsPerFile: 20
+    allowedFunctionsPerClass: 20
+
+ktlint:
+  ClassSignature:
+    forceMultilineWhenParameterCountGreaterOrEqualThan: '1'
+  FunctionSignature:
+    forceMultilineWhenParameterCountGreaterOrEqualThan: 2
+
+style:
+  ReturnCount:
+    max: 4
+  StringShouldBeRawString:
+    active: false
+  UnusedImport:
+    active: true
