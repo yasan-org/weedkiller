@@ -4,7 +4,9 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.jetbrains.dokka) apply false
     alias(libs.plugins.jetbrains.kotlin.jvm) apply false
+    alias(libs.plugins.vanniktech.maven.publish) apply false
     alias(libs.plugins.autonomousapps.dependency.analysis)
 }
 

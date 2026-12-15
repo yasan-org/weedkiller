@@ -1,8 +1,12 @@
+import com.vanniktech.maven.publish.DeploymentValidation
+import org.gradle.plugins.signing.Sign
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.detekt)
+    alias(libs.plugins.jetbrains.dokka)
     alias(libs.plugins.jetbrains.kotlin.jvm)
+    alias(libs.plugins.vanniktech.maven.publish)
     `java-gradle-plugin`
     id("com.autonomousapps.dependency-analysis")
 }
@@ -52,5 +56,58 @@ gradlePlugin {
             id = "glass.yasan.weedkiller"
             implementationClass = "glass.yasan.weedkiller.WeedkillerPlugin"
         }
+    }
+}
+
+mavenPublishing {
+    publishToMavenCentral(
+        automaticRelease = true,
+        validateDeployment = DeploymentValidation.NONE,
+    )
+
+    signAllPublications()
+
+    pom {
+        name.set("Weedkiller")
+        description.set("A Gradle plugin that fails an Android app's build when R8 finds code nothing reaches.")
+        inceptionYear.set("2026")
+        url.set("https://github.com/yasan-org/weedkiller/")
+        licenses {
+            license {
+                name.set("The Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                distribution.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+            }
+        }
+        developers {
+            developer {
+                id.set("yasanglass")
+                name.set("Yasan Glass")
+                url.set("https://github.com/yasanglass/")
+            }
+        }
+        scm {
+            url.set("https://github.com/yasan-org/weedkiller/")
+            connection.set("scm:git:git://github.com/yasan-org/weedkiller.git")
+            developerConnection.set("scm:git:ssh://git@github.com/yasan-org/weedkiller.git")
+        }
+    }
+}
+
+publishing {
+    repositories.maven {
+        name = "GitHubPackages"
+        url = uri("https://maven.pkg.github.com/yasan-org/weedkiller")
+        credentials(PasswordCredentials::class)
+    }
+}
+
+tasks.withType<Sign>().configureEach {
+    isEnabled = gradle.startParameter.taskNames.none { it.contains("MavenLocal") }
+}
+
+tasks.withType<Jar>().configureEach {
+    from(rootProject.file("LICENSE")) {
+        into("META-INF")
     }
 }

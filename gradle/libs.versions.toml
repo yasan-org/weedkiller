@@ -4,8 +4,10 @@ android-sdk-compile = "37.2"
 autonomousapps-dependency-analysis = "3.21.0"
 compose-rules = "0.6.10"
 detekt = "2.0.0-alpha.8"
+jetbrains-dokka = "2.3.0"
 jetbrains-kotlin = "2.5.0"
 ow2-asm = "9.11.1"
+vanniktech-maven-publish = "0.37.0"
 yasan-detekt-rules = "0.0.1"
 
 [libraries]
@@ -20,4 +22,6 @@ yasan-detekt-rules-core = { module = "glass.yasan.detekt-rules:core", version.re
 [plugins]
 autonomousapps-dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version.ref = "autonomousapps-dependency-analysis" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
+jetbrains-dokka = { id = "org.jetbrains.dokka", version.ref = "jetbrains-dokka" }
 jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "jetbrains-kotlin" }
+vanniktech-maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech-maven-publish" }
