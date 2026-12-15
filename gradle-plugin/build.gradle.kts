@@ -31,13 +31,13 @@ dependencies {
 kotlin {
     explicitApi()
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
+        jvmTarget.set(JvmTarget.fromTarget(libs.versions.jvm.target.library.get()))
     }
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.toVersion(libs.versions.jvm.target.library.get())
+    targetCompatibility = JavaVersion.toVersion(libs.versions.jvm.target.library.get())
 }
 
 tasks.pluginUnderTestMetadata {

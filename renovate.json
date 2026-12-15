@@ -1,0 +1,129 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "assignees": [
+    "yasanglass"
+  ],
+  "reviewers": [
+    "yasanglass"
+  ],
+  "assignAutomerge": true,
+  "timezone": "Europe/Prague",
+  "dependencyDashboardApproval": true,
+  "gitIgnoredAuthors": [
+    "346567311+yasan-glass-bot[bot]@users.noreply.github.com"
+  ],
+  "automerge": true,
+  "automergeStrategy": "squash",
+  "platformAutomerge": false,
+  "vulnerabilityAlerts": {
+    "description": "Security fixes need no approval: their pull request is opened at once and merged once CI passes",
+    "schedule": [],
+    "automerge": true,
+    "addLabels": [
+      "security"
+    ]
+  },
+  "customDatasources": {
+    "android-platforms-minor": {
+      "description": "Reads the full Android API levels (major.minor, such as 37.1) from Google's Android SDK repository manifest, skipping beta and extension builds",
+      "defaultRegistryUrlTemplate": "https://dl.google.com/android/repository/repository2-3.xml",
+      "format": "plain",
+      "transformTemplates": [
+        "{\"releases\": [$distinct(releases.$match(version, /path=\"platforms;android-(\\d+\\.\\d+)\"/).groups[0]).{\"version\": $}]}"
+      ]
+    },
+    "jvm-lts-floor": {
+      "description": "Reads the oldest Java LTS still inside its maintenance window, from the Eclipse Temurin end-of-life dates on endoflife.date, as the only release: a library's JVM target moves only once that floor passes it",
+      "defaultRegistryUrlTemplate": "https://endoflife.date/api/eclipse-temurin.json",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": [{\"version\": $string($min($[lts = true and (eol = false or ($type(eol) = \"string\" ? eol > $substring($now(), 0, 10) : false))].$number(cycle)))}]}"
+      ]
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the Android compile SDK in the version catalog, as major.minor so minor platform releases (such as 37.1) are proposed too",
+      "managerFilePatterns": [
+        "/(^|/)gradle/libs\\.versions\\.toml$/"
+      ],
+      "matchStrings": [
+        "android-sdk-compile = \"(?<currentValue>\\d+\\.\\d+)\""
+      ],
+      "depNameTemplate": "android-compile-sdk",
+      "datasourceTemplate": "custom.android-platforms-minor",
+      "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the JVM bytecode target of the published libraries in the version catalog, which every build file reads; it is the oldest JVM consumers can run them on, so it moves only once the oldest maintained LTS passes it",
+      "managerFilePatterns": [
+        "/(^|/)gradle/libs\\.versions\\.toml$/"
+      ],
+      "matchStrings": [
+        "\\njvm-target-library = \"(?<currentValue>\\d+)\""
+      ],
+      "depNameTemplate": "jvm-target-library",
+      "datasourceTemplate": "custom.jvm-lts-floor",
+      "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the tools the workflows install: a version variable under a renovate comment, and the SHA-256 of its download when the next line holds one",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?: registryUrl=(?<registryUrl>\\S+))?\\n\\s+\\w+_VERSION: (?<currentValue>\\S+)(?:\\n\\s+\\w+_SHA256: (?<currentDigest>[0-9a-f]{64}))?"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Maven Central rate-limits the hosted app's shared addresses, so read it through Google's mirror; this replaces the repositories read from the Gradle files, so Google Maven, which the build declares too, is listed as well",
+      "matchDatasources": [
+        "maven"
+      ],
+      "registryUrls": [
+        "https://maven-central.storage-download.googleapis.com/maven2/",
+        "https://dl.google.com/android/maven2/"
+      ]
+    },
+    {
+      "description": "Plugins also resolve from the Gradle Plugin Portal, which the build declares under pluginManagement",
+      "matchDatasources": [
+        "maven"
+      ],
+      "matchDepTypes": [
+        "plugin"
+      ],
+      "registryUrls": [
+        "https://maven-central.storage-download.googleapis.com/maven2/",
+        "https://dl.google.com/android/maven2/",
+        "https://plugins.gradle.org/m2/"
+      ]
+    },
+    {
+      "description": "A compile SDK bump waits for a person to merge it: it is the SDK the tests' sample app builds against, and a new one can need a newer Android Gradle Plugin",
+      "matchDepNames": [
+        "android-compile-sdk"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "A JVM target bump waits for a person to merge it: it raises the oldest JVM every consumer needs, which CI does not see",
+      "matchDepNames": [
+        "jvm-target-library"
+      ],
+      "automerge": false
+    }
+  ]
+}
