@@ -5,11 +5,13 @@
   <a href="https://kotlinlang.org"><img alt="Kotlin" src="https://img.shields.io/badge/dynamic/toml?url=https://raw.githubusercontent.com/yasan-org/weedkiller/main/gradle/libs.versions.toml&amp;query=$.versions.jetbrains-kotlin&amp;label=Kotlin&amp;color=purple"/></a>
 </p>
 
-A Gradle plugin that finds dead code in Android apps.
+# Weedkiller
 
-## Installation
+A Gradle plugin that finds dead code in Android apps, using R8.
 
-Published on [Maven Central](https://central.sonatype.com/namespace/glass.yasan.weedkiller):
+## Quick start
+
+**1. Apply the plugin** to your app module, from [Maven Central](https://central.sonatype.com/namespace/glass.yasan.weedkiller):
 
 ```kotlin
 plugins {
@@ -17,9 +19,7 @@ plugins {
 }
 ```
 
-## Usage
-
-Apply it to your app module and tell it which packages are yours with [`WeedkillerExtension`](https://github.com/yasan-org/weedkiller/blob/main/gradle-plugin/src/main/kotlin/glass/yasan/weedkiller/WeedkillerExtension.kt):
+**2. Set your own packages.** Subpackages are included, and nothing outside them is reported:
 
 ```kotlin
 weedkiller {
@@ -27,33 +27,57 @@ weedkiller {
 }
 ```
 
-Then run the check:
+**3. Run the check:**
 
 ```bash
 ./gradlew -Pglass.yasan.weedkiller=true :app:weedkillerCheck
 ```
 
-The property adds a `weedkiller` build type, a copy of `release` with R8's optimization and obfuscation turned off, so R8's `usage.txt` lists everything nothing reaches under its source names. Normal builds don't have it.
+The property is required. It adds the `weedkiller` build type the check runs on, which normal builds don't have.
 
-Any dead class in your packages fails the check, pointing at the file and line it is declared on. Dead members are only listed in the report, since inlined constants and functions always look unused. The full report is written to `app/build/reports/weedkiller/report.txt`, and on GitHub Actions the findings are also shown as annotations and in the job summary.
+## What it catches
 
-Code that R8 can't see being used, such as previews, can be marked with an exempt annotation. `@Preview` is always exempt:
+| Code | Result |
+| --- | --- |
+| Classes nothing reaches | Fails the check |
+| Baseline entries that are no longer dead | Fails the check |
+| Functions and properties nothing reaches | Listed in the report only |
+
+Dead members don't fail the check because Kotlin inlines constants and inline functions, so they always look unused.
+
+It skips:
+
+- Generated code
+- Code marked with `@Preview` or another [exempt annotation](#exempt-annotations)
+- Classes R8 can't judge, such as annotations and classes that hold only constants
+
+## Reports
+
+- **Console:** each dead class, with its file and line
+- **Full report:** `app/build/reports/weedkiller/report.txt`
+- **GitHub Actions:** annotations and a job summary
+
+## Exempt annotations
+
+Use these to keep code that R8 can't see being used:
 
 ```kotlin
 weedkiller {
-    packages.add("com.example.app")
     exemptAnnotations.add("com.example.app.ui.PreviewWithTest")
 }
 ```
 
-Only Android application modules are supported for now, without product flavors.
-
 ## Baseline
 
-For an app that already has dead code, write a baseline of what it finds now:
+If your app already has dead code, accept what is there now and fail only on new findings:
 
 ```bash
 ./gradlew -Pglass.yasan.weedkiller=true :app:weedkillerBaseline
 ```
 
-The baseline is kept in `app/weedkiller-baseline.txt` and can only shrink: the check also fails on entries that are no longer dead, and running `weedkillerBaseline` again removes them.
+This writes `app/weedkiller-baseline.txt`. Running it again rewrites the file with everything that is dead at that point, including new dead classes, so run the check first.
+
+## Limitations
+
+- Only Android application modules are supported.
+- Product flavors are not supported yet.
